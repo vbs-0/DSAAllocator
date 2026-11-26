@@ -3,6 +3,7 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import os
+import secrets
 import json
 from functools import wraps
 from datetime import datetime
@@ -66,15 +67,25 @@ PROBLEM_ASSIGNMENTS_FILE = os.path.join(DATA_FOLDER, 'problem_assignments.json')
 PROBLEMS_MASTER_FILE = os.path.join(DATA_FOLDER, 'problems_master.json')
 # Helper Functions
 def init_data_files():
-    """Initialize JSON data files if they don't exist."""
+    """Initialize JSON data files if they don't exist.
+
+    The first admin password comes from ADMIN_PASSWORD; if that is not set a
+    random one is generated and printed once.
+    """
     if not os.path.exists(USERS_FILE):
+        admin_password = os.environ.get('ADMIN_PASSWORD')
+        generated = admin_password is None
+        if generated:
+            admin_password = secrets.token_urlsafe(9)
         with open(USERS_FILE, 'w') as f:
             json.dump({
                 "admin": {
-                    "password": generate_password_hash("admin123"),
+                    "password": generate_password_hash(admin_password),
                     "role": "admin"
                 }
             }, f)
+        if generated:
+            print(f"[DSAAllocator] created admin account with password: {admin_password}")
 
     if not os.path.exists(PROBLEMS_FILE):
         with open(PROBLEMS_FILE, 'w') as f:
@@ -933,13 +944,34 @@ def delete_files():
 
     return redirect(url_for('admin_tools', path=current_path))
 # Additional functions for loading and changing the secret PIN
+PIN_FILE = os.path.join('data', 'admin_pin.txt')
+
 def load_secret_pin():
-    # Load the secret PIN from a secure location (e.g., environment variable or config file)
-    return "Garuda"  # Example PIN, replace with actual loading logic
+    """PIN for the admin tools.
+
+    ADMIN_PIN in the environment wins. Otherwise the PIN is read from
+    data/admin_pin.txt; on first run a random one is generated, written there
+    and printed once.
+    """
+    env_pin = os.environ.get('ADMIN_PIN')
+    if env_pin:
+        return env_pin
+    if os.path.exists(PIN_FILE):
+        with open(PIN_FILE) as f:
+            pin = f.read().strip()
+            if pin:
+                return pin
+    pin = secrets.token_urlsafe(6)
+    with open(PIN_FILE, 'w') as f:
+        f.write(pin)
+    print(f"[DSAAllocator] admin tools PIN: {pin}   (set ADMIN_PIN to choose your own)")
+    return pin
 
 def change_secret_pin(new_pin):
-    # Save the new PIN to a secure location (e.g., environment variable or config file)
-    pass  # Replace with actual saving logic
+    """Persist a new admin-tools PIN (ADMIN_PIN in the environment still wins)."""
+    os.makedirs('data', exist_ok=True)
+    with open(PIN_FILE, 'w') as f:
+        f.write(new_pin)
 
 
 
@@ -1621,7 +1653,7 @@ def resubmit_solution():
 
 '''
 if __name__ == '__main__':
-    app.run(debug=True, threaded=True)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', threaded=True)
 
 # Configure Tesseract path - update based on your server setup
 pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
@@ -1659,15 +1691,25 @@ PROBLEM_ASSIGNMENTS_FILE = os.path.join(DATA_FOLDER, 'problem_assignments.json')
 PROBLEMS_MASTER_FILE = os.path.join(DATA_FOLDER, 'problems_master.json')
 # Helper Functions
 def init_data_files():
-    """Initialize JSON data files if they don't exist."""
+    """Initialize JSON data files if they don't exist.
+
+    The first admin password comes from ADMIN_PASSWORD; if that is not set a
+    random one is generated and printed once.
+    """
     if not os.path.exists(USERS_FILE):
+        admin_password = os.environ.get('ADMIN_PASSWORD')
+        generated = admin_password is None
+        if generated:
+            admin_password = secrets.token_urlsafe(9)
         with open(USERS_FILE, 'w') as f:
             json.dump({
                 "admin": {
-                    "password": generate_password_hash("admin123"),
+                    "password": generate_password_hash(admin_password),
                     "role": "admin"
                 }
             }, f)
+        if generated:
+            print(f"[DSAAllocator] created admin account with password: {admin_password}")
     
     if not os.path.exists(PROBLEMS_FILE):
         with open(PROBLEMS_FILE, 'w') as f:
@@ -2877,4 +2919,4 @@ def resubmit_solution():
 
 '''
 if __name__ == '__main__':
-    app.run(debug=True, threaded=True)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1', threaded=True)

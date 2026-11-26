@@ -1,0 +1,17 @@
+# runtime state
+data/users.json
+data/submissions.json
+data/image_hashes.json
+data/problem_assignments.json
+data/admin_pin.txt
+uploads/
+
+# python
+__pycache__/
+*.pyc
+
+# secrets / editors
+.env
+.vscode/
+.idea/
+.DS_Store

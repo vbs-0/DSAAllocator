@@ -88,15 +88,21 @@ This project is licensed under the MIT License.
 ## Login Details
 
 ### Admin Login
-- **Username**: admin
-- **Password**: admin123
-- **Admin Tools Password**: Garuda
+- **Username**: `admin`
+- **Password**: whatever you set in `ADMIN_PASSWORD`, or the random one printed in the console the first time the app starts
+- **Admin Tools PIN**: whatever you set in `ADMIN_PIN`, or the random one printed on first use. It is stored in `data/admin_pin.txt` and can be changed from the admin tools page.
+
+The old defaults (`admin123` and `Garuda`) are gone — they were hardcoded in a public repository.
 
 ### Student Login
-- **Username**: [Student ID or Email]
-- **Password**: 123
+- Students are created from the admin panel. There is no default student password any more.
 
-> Note: Replace [Student ID or Email] with the actual student ID or email used for login.
+> The `data/users.json`, `data/submissions.json`, `data/image_hashes.json` and `data/problem_assignments.json` files are runtime state and are no longer tracked, so a clone starts with an empty database.
+
+## Repository notes
+
+- `app.py` was created by appending a newer version to an older one; the file still contains some duplicated function definitions (the later one wins). `app copy.py`, the older standalone copy, has been removed.
+- Student accounts that were committed in `data/users.json` are no longer in the repository. If this app was deployed, treat those passwords as exposed.
 
 ## Admin Tools Features
 - **Change Secret PIN**: Update the secret PIN for admin access.
